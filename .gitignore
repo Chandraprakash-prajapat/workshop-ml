@@ -8,3 +8,9 @@ artifacts/
 .env
 mcp_practice/
 *.wav
+.env.*
+!.env.example
+*.db
+voicebot/logs/
+voicenote/
+rag/artifacts/

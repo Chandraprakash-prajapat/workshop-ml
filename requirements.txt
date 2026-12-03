@@ -13,6 +13,8 @@ bcrypt
 itsdangerous
 python-dotenv
 fastmcp
-
-
 faiss-cpu
+pyjwt
+pyyaml
+pdfplumber
+pytesseract

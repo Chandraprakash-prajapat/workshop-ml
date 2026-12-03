@@ -5,18 +5,23 @@
 {% block footer %}{% endblock %}
 {% block content %}
 <div class="wrap chat-shell">
-  <aside class="panel side">
+  <aside class="panel side" id="side">
     <div>
       <h3 id="who" data-i18n="cp.welcome">Welcome</h3>
       <p class="muted" style="font-size:.88rem" data-i18n="cp.saved">Your visits are saved so the assistant can follow up.</p>
     </div>
-    <div>
+    <div id="visitsBox">
       <div class="label" data-i18n="cp.visits">Upcoming and recent visits</div>
       <div id="appts"><p class="muted" style="font-size:.88rem" data-i18n="cp.none">No visits yet. Ask the assistant to book one.</p></div>
     </div>
-    <a class="btn btn-ghost" href="/profile" data-i18n="nav.profile">My profile</a>
+    <a class="btn btn-ghost" id="profileLink" href="/profile" data-i18n="nav.profile">My profile</a>
+    <div id="staffBox" class="hide">
+      <div class="label">Quick links</div>
+      <a class="btn btn-ghost" href="/admin" style="width:100%;margin-bottom:8px">Records desk</a>
+      <a class="btn btn-ghost" href="/chatbot/dashboard" style="width:100%">Usage dashboard</a>
+    </div>
     <div class="spacer"></div>
-    <div class="emergency" data-i18n-html="cp.emerg"><strong>Emergency?</strong> Chest pain, trouble breathing, heavy bleeding or fainting: go to the nearest hospital now. Do not wait for a chat reply.</div>
+    <div class="emergency" id="emerg" data-i18n-html="cp.emerg"><strong>Emergency?</strong> Chest pain, trouble breathing, heavy bleeding or fainting: go to the nearest hospital now. Do not wait for a chat reply.</div>
   </aside>
 
   <section class="panel chat">
@@ -33,7 +38,18 @@
 <script>
   async function loadSide() {
     const d = await (await fetch("/chatbot/me")).json();
-    if (!d.user) return;
+    if (!d.user) {   // signed out: nothing patient-specific to show yet
+      ["visitsBox", "profileLink", "emerg"].forEach(i => document.getElementById(i).classList.add("hide"));
+      return;
+    }
+    if (d.role === "super_admin") {   // staff view of the same page
+      document.getElementById("who").textContent = "Staff desk, " + d.user.name;
+      const p = document.querySelector("#side p.muted"); p.removeAttribute("data-i18n"); p.textContent = "Ask the assistant about patients, appointments and pending bills.";
+      ["visitsBox", "profileLink", "emerg"].forEach(i => document.getElementById(i).classList.add("hide"));
+      document.getElementById("staffBox").classList.remove("hide");
+      const nm = document.querySelector(".chat-head b"); nm.removeAttribute("data-i18n"); nm.textContent = "Staff assistant";
+      return;
+    }
     document.getElementById("who").textContent = (window.t("cp.hi", "Hi") + ", " + d.user.name);
     const box = document.getElementById("appts"); box.innerHTML = "";
     if (!d.appointments.length) { box.innerHTML = '<p class="muted" style="font-size:.88rem" data-i18n="cp.none"></p>'; window.applyI18n(box); return; }

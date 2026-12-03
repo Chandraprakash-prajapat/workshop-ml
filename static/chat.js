@@ -157,6 +157,11 @@
       let me; try { me = await api("/me"); } catch (e) { me = {}; }
       if (!me.user) { auth.classList.remove("hide"); form.classList.add("hide"); quick.classList.add("hide"); return; }
       user = me.user; const old = load();
+      if (me.role === "super_admin") {   // staff: work prompts instead of patient prompts
+        const qs = ["Show all patients", "Show all appointments", "Show pending bills"];
+        quick.querySelectorAll("button").forEach((b, i) => { b.removeAttribute("data-i18n"); b.textContent = qs[i]; });
+        text.removeAttribute("data-i18n-ph"); text.placeholder = "Ask about patients, appointments or pending bills";
+      }
       if (old.uid === user.id && old.items && old.items.length) {
         state = old; drawAll(); if (state.items.some(x => x.k === "me")) quick.classList.add("hide");
       } else { state = { uid: user.id, items: [] }; persist(); await greet(); }

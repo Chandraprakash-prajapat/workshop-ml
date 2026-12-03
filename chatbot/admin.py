@@ -28,6 +28,14 @@ async def admin_page(request: Request):
                                                               "doctors": crud.list_doctor_names() if ok else []})
 
 
+@router.get("/admin/patients")
+async def patients(request: Request):
+    u = request.session.get("user")
+    if not u or not is_staff(u["id"]):
+        raise HTTPException(403, "Only clinic staff can do this")
+    return {"patients": crud.list_all_patients()}
+
+
 class Item(BaseModel):
     patient_email: str
     doctor: str = ""

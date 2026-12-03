@@ -110,7 +110,8 @@ async def page(request: Request):
 @router.get("/me")
 async def me(request: Request):
     u = request.session.get("user")
-    return {"user": u, "appointments": crud.get_user_appointments(u["id"]) if u else []}
+    return {"user": u, "role": role_of(u) if u else None,
+            "appointments": crud.get_user_appointments(u["id"]) if u and role_of(u) != "super_admin" else []}
 
 @router.post("/signup")
 async def signup(body: Signup, request: Request):
@@ -139,6 +140,10 @@ async def logout(request: Request):
 @router.get("/greet")
 async def greet(request: Request, lang: str = "en"):
     u = current_user(request)
+    if role_of(u) == "super_admin":   # staff are not patients: no medical follow-up for them
+        if lang == "hi":
+            return {"reply": f"नमस्ते {u['name']}, आप स्टाफ के रूप में लॉग इन हैं। सभी मरीज़, सभी अपॉइंटमेंट या पेंडिंग बिल के बारे में पूछिए, या /admin पर रिकॉर्ड डेस्क खोलिए।"}
+        return {"reply": f"Hi {u['name']}, you're signed in as staff. Ask me for all patients, all appointments or pending bills, or open the records desk at /admin."}
     summary = crud.get_summary(u["id"])
     if summary:   # returning patient: AI picks up where they left off
         reply, _ = agent.run_agent(u, summary, [], "hi", lang)

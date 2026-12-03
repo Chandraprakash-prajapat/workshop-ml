@@ -5,6 +5,7 @@
   <div class="page-head">
     <span class="eyebrow">Staff only</span>
     <h1>Patient records desk</h1>
+    <p class="staff-hello" id="hello"></p>
     <p>Add a prescription, bill or medical record to a patient's profile. Patients can only read these.</p>
   </div>
 
@@ -25,7 +26,7 @@
     </div>
     <div id="msg"></div>
     <form id="f">
-      <div class="field"><label for="email">Patient email</label><input id="email" type="email" required placeholder="patient@example.com"></div>
+      <div class="field"><label for="email">Patient email</label><input id="email" type="email" required list="patientList" placeholder="Start typing a name or email" autocomplete="off"><datalist id="patientList"></datalist></div>
 
       <div data-for="prescription record">
         <div class="field"><label for="doctor">Doctor (optional)</label>
@@ -84,6 +85,10 @@
     if (r.ok) ["medicine", "dosage", "notes", "description", "amount", "title", "rtype", "summary"].forEach(i => $(i).value = "");
   };
   show();
+  window.sjMe && window.sjMe.then(d => { if (d.user) $("hello").textContent = "Signed in as " + d.user.name + " (staff)"; });
+  fetch("/admin/patients").then(r => r.json()).then(d => {
+    $("patientList").innerHTML = (d.patients || []).map(p => `<option value="${p.email}">${p.name}</option>`).join("");
+  }).catch(() => {});
 })();
 </script>
 {% endif %}

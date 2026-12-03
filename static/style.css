@@ -349,3 +349,7 @@ a.stat.link { text-decoration: none; color: inherit; display: block; }
   
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } } */
+
+/* staff experience */
+.staff-badge { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--teal-700); color: #fff; padding: 3px 10px; border-radius: 999px; }
+.staff-hello { color: var(--teal-600); font-weight: 600; margin: 4px 0 0; }

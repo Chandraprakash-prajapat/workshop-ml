@@ -35,5 +35,13 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.classList.contains("hide")) close(); });
   document.addEventListener("sj-open-dock", open);
   if (window.applyI18n) window.applyI18n(box);
+  if (window.sjMe) window.sjMe.then(d => {
+    if (d.role !== "super_admin") return;
+    const set = (el, txt) => { el.removeAttribute("data-i18n"); el.textContent = txt; };
+    set(box.querySelector(".dock-text b"), "Staff assistant");
+    set(box.querySelector(".dock-text small"), "Patients, appointments, bills");
+    set(box.querySelector(".dock-head b"), "Staff assistant");
+    box.querySelector(".dock-head small").textContent = "● Online";
+  });
   if (get() === "open") open();
 })();
