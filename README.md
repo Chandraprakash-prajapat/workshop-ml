@@ -25,7 +25,8 @@ Patients can run a COVID screening, or chat with an AI assistant that finds doct
 | Returning patient follow-up (short summary saved per user) | `summaries` table, `chatbot/agent.py` |
 | Photo of an injury or rash (vision model) | `chatbot/vision.py` |
 | Patient profile: appointments (cancel, reschedule), prescriptions, bills, medical records, my doctor, screening history | `/profile`, `chatbot/routes.py` |
-| Staff page to add prescriptions, bills and records | `/admin`, `chatbot/admin.py` |
+| Staff page to add prescriptions, bills and records (patient picker) | `/admin`, `chatbot/admin.py` |
+| Staff experience: staff header and badge, staff assistant with work prompts (patients, appointments, pending bills) | `static/app.js`, `static/chat.js`, `static/dock.js` |
 | Clinic knowledge-base Q&A (RAG) | `/ask`, `rag/` |
 | MCP tools with role-based access (user, super_admin) | `mcp_clinic/`, `chatbot/mcp_agent.py` |
 | Usage dashboard for super admin (hits, tokens, response codes) | `/chatbot/dashboard` |
@@ -105,13 +106,20 @@ The app starts without MySQL or the MCP server. The screening, NLP and RAG pages
 Never commit `.env` and never put it in a zip you share.
 
 ### Staff access
-Put your email in `ADMIN_EMAILS` in `.env`, restart, sign up with that email and open `/admin`. Add a prescription, bill or record using the patient's email. The patient sees it on `/profile`. The same email gets the super_admin MCP tools and the `/chatbot/dashboard` page.
+Put your email in `ADMIN_EMAILS` in `.env`, restart, sign up with that email and log in. You are sent to `/admin`.
+
+What staff see differently from patients:
+- A staff header (Records desk, Usage dashboard, Staff assistant), a "Staff" badge, and no patient pages such as screening or profile.
+- A staff assistant (popup and `/chatbot`) with prompts like "Show all patients", "Show all appointments", "Show pending bills". Staff get a staff greeting, not a patient follow-up.
+- On `/admin`, start typing a patient's name or email to pick the patient, then add a prescription, bill or record. The patient sees it on `/profile`.
+- The same email gets the super_admin MCP tools and the `/chatbot/dashboard` page.
 
 ## Endpoints
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/`, `/predict`, `/pretrained-nlp`, `/ask`, `/chatbot`, `/profile`, `/admin` | pages |
 | POST | `/predict`, `/pretrained-nlp`, `/ask` | form submit |
+| GET | `/admin/patients` | patient list for the staff picker (staff only) |
 | GET | `/chatbot/me`, `/chatbot/greet`, `/chatbot/profile`, `/chatbot/slots/{appointment_id}`, `/chatbot/dashboard` | session, greeting, profile data, reschedule slots, admin dashboard |
 | POST | `/chatbot/signup`, `/chatbot/login`, `/chatbot/logout` | account |
 | POST | `/chatbot/message`, `/chatbot/mcp-message` | chat (optional photo) |
@@ -156,8 +164,9 @@ mcp_server_ecom/           order status MCP practice (separate)
 3. Click a slot. A confirmation appears and the sidebar shows the visit.
 4. Log out, log in, say `hi`. The assistant asks a follow-up about your earlier problem.
 5. Upload a photo with a note. You get a specialist and cards.
-6. Ask "my bills". You get your bills without any LLM call. A normal user asking "all patients" is refused.
-7. Open `/ask` and ask "when should I see a doctor for fever?". The answer names its source file.
+6. Log in with a staff email: you land on `/admin` with a Staff badge, and the assistant offers patients, appointments and pending bills.
+7. Log in as a normal user. Ask "my bills". You get your bills without any LLM call. A normal user asking "all patients" is refused.
+8. Open `/ask` and ask "when should I see a doctor for fever?". The answer names its source file.
 
 ## Known limits
 - The screening model is a small demo model on 100 rows. It is not medical advice.
