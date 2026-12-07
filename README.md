@@ -1,6 +1,10 @@
 # ml-workshop: Sanjeevani Clinic and practice projects
 
-This repository is my working folder for the ML / GenAI workshop. The main project is **Sanjeevani Clinic**, a FastAPI web app with a COVID screening model, an AI front-desk assistant, a RAG knowledge base and an MCP server with role-based access. The other folders are smaller practice projects built during the course.
+This repository contains my ML / GenAI workshop work. Its featured application is **Sanjeevani Clinic**, a FastAPI web app with a screening-model demo, an AI front-desk assistant, a RAG knowledge base and an MCP server with role-based access. Other folders contain separate practice projects built during the course.
+
+> **Featured project:** [Sanjeevani Clinic — focused project guide](projects/sanjeevani-clinic/README.md)  
+> This guide covers the clinic architecture, ML screening demo, Groq assistant, MySQL booking workflow, RAG, MCP roles, setup and limitations.
+
 
 | Folder | What it is | Status |
 |---|---|---|
